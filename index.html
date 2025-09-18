@@ -1,0 +1,165 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beni Ne Kadar Tanıyorsun Testi</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap');
+
+  body {
+    font-family: 'Montserrat', sans-serif;
+    background: linear-gradient(135deg, #f9f9f9, #d9e2f3);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+  }
+
+  #startScreen, #quizScreen, #resultScreen {
+    background: #ffffffcc;
+    padding: 40px;
+    border-radius: 15px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    text-align: center;
+    max-width: 400px;
+    width: 90%;
+  }
+
+  h1 { font-size: 28px; color: #333; }
+  h2 { font-size: 24px; color: #222; margin-bottom: 20px; }
+  p { font-size: 18px; color: #555; }
+
+  input[type="text"] {
+    padding: 10px;
+    font-size: 16px;
+    width: 80%;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+    margin-bottom: 20px;
+  }
+
+  button {
+    padding: 12px 20px;
+    margin: 10px 0;
+    cursor: pointer;
+    background: #6c63ff;
+    color: #fff;
+    font-weight: bold;
+    border: none;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+    width: 80%;
+    font-size: 16px;
+  }
+
+  button:hover {
+    background: #574fd6;
+    transform: scale(1.05);
+  }
+
+  button:active {
+    transform: scale(0.97);
+  }
+
+  .question { margin-bottom: 25px; }
+
+  /* Sonuç animasyonu */
+  #resultScreen {
+    opacity: 0;
+    transform: translateY(-20px);
+    transition: all 0.6s ease;
+  }
+
+  #resultScreen.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<div id="startScreen">
+  <h1>Beni Ne Kadar Tanıyorsun Testi</h1>
+  <input type="text" id="username" placeholder="İsmini yaz" />
+  <br>
+  <button onclick="startTest()">Başla</button>
+</div>
+
+<div id="quizScreen" class="hidden">
+  <div id="questionContainer"></div>
+</div>
+
+<div id="resultScreen" class="hidden">
+  <h2 id="resultMessage"></h2>
+  <p id="resultName"></p>
+  <p id="score"></p>
+</div>
+
+<script>
+const questions = [
+  { q:"Benim doğum günüm ne zaman?", a:["29.12.2003","29.12.2004","01.01.2003","01.01.2004"], correct:0 },
+  { q:"En sevdiğim yemek ne?", a:["Tavuk pilav","Köri soslu makarna","Pizza","Tavuk döner"], correct:0 },
+  { q:"En sevdiğim renk hangisi?", a:["Siyah","Beyaz","Sarı","Lacivert"], correct:0 },
+  { q:"En sevdiğim tatlı hangisi?", a:["Magnolia","Sütlaç","Sufle","Ekler"], correct:3 },
+  { q:"İlk futbol oynadığım takım hangisi?", a:["Zonguldak Kömürspor","Ereğli Belediye","Boluspor","Genç Ereğli"], correct:1 },
+  { q:"Benim burcum hangisi?", a:["Kova","Akrep","Oğlak","Koç"], correct:2 },
+  { q:"İlk telefonum hangisiydi?", a:["Huawei","Xiaomi","Apple","Samsung"], correct:0 },
+  { q:"LGS ile ilk kazandığım okul, başlamadan kayıt aldırdığım lise hangisiydi?", a:["Devrek Fen Lisesi","Akçakoca Sosyal Bilimler Lisesi","Gülüç İbrahim İzmirli̇oğlu","Atatürk Anadolu Lisesi"], correct:1 },
+  { q:"Hangisi benim arkadaşlarımdan biri değil?", a:["Efe","Yusuf","Melih","Ersoy"], correct:2 },
+  { q:"Telefonumun markası hangisi?", a:["iPhone 8","iPhone 6","iPhone 7","iPhone 7 Plus"], correct:2 },
+];
+
+let currentQuestion = 0;
+let score = 0;
+let username = "";
+
+function startTest() {
+  username = document.getElementById("username").value.trim();
+  if(username===""){ alert("Lütfen ismini yaz!"); return; }
+  document.getElementById("startScreen").classList.add("hidden");
+  document.getElementById("quizScreen").classList.remove("hidden");
+  showQuestion();
+}
+
+function showQuestion() {
+  if(currentQuestion >= questions.length) {
+    showResult();
+    return;
+  }
+  const q = questions[currentQuestion];
+  const container = document.getElementById("questionContainer");
+  container.innerHTML = `<div class="question"><h3>${q.q}</h3></div>`;
+  q.a.forEach((ans,i)=>{
+    const btn = document.createElement("button");
+    btn.innerText = ans;
+    btn.onclick = ()=> {
+      if(i===q.correct) score++;
+      currentQuestion++;
+      showQuestion();
+    }
+    container.appendChild(btn);
+  });
+}
+
+function showResult() {
+  document.getElementById("quizScreen").classList.add("hidden");
+  const resultDiv = document.getElementById("resultScreen");
+  resultDiv.classList.remove("hidden");
+  setTimeout(()=> resultDiv.classList.add("show"), 50);
+
+  let msg = "";
+  if(score <=3) msg = "Bana 1000 TL borçlusun 💸";
+  else if(score <=7) msg = "Bana 500 TL borçlusun 💰";
+  else msg = "Seni çok seviyorum ❤️";
+
+  document.getElementById("resultMessage").innerText = msg;
+  document.getElementById("resultName").innerText = `Testi çözen: ${username}`;
+  document.getElementById("score").innerText = `Doğru sayısı: ${score} / ${questions.length}`;
+}
+</script>
+
+</body>
+</html>
